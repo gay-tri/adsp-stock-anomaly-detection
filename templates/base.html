@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ADSP System</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="main">
+    <div class="row">
+
+      <!-- LEFT IMAGE (Handled in CSS) -->
+      <div class="side-image"></div>
+
+      <!-- RIGHT CONTENT AREA -->
+      <div class="col-md-6-right">
+        <div class="input-box">
+            {% block content %}{% endblock %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
