@@ -1,7 +1,7 @@
 import os
 
 class Config:
-    SECRET_KEY = "adsp-secret-key"
+    SECRET_KEY = os.getenv("SECRET_KEY")
 
     # ---------------- DATABASE ----------------
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -12,6 +12,8 @@ class Config:
     MAIL_SERVER = "smtp.gmail.com"
     MAIL_PORT = 587
     MAIL_USE_TLS = True
-    MAIL_USERNAME = "gayatribembade111@gmail.com"      # <-- CHANGE THIS
-    MAIL_PASSWORD = "dfasuwyibcxvdbwd"      # <-- CHANGE THIS
-    MAIL_DEFAULT_SENDER = "gayatribembade111@gmail.com"    # <-- CHANGE THIS
+
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+
+    MAIL_DEFAULT_SENDER = MAIL_USERNAME
