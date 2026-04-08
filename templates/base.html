@@ -1,34 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <title>ADSP System</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADSP System</title>
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Main CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
 
-<div class="wrapper">
-  <div class="main">
-    <div class="row">
+<body
+  class="{% if request.endpoint in ['login', 'register', 'forgot_password', 'reset_password'] %}auth-body{% else %}dashboard-body{% endif %}">
 
-      <!-- LEFT IMAGE (Handled in CSS) -->
-      <div class="side-image"></div>
-
-      <!-- RIGHT CONTENT AREA -->
-      <div class="col-md-6-right">
-        <div class="input-box">
-            {% block content %}{% endblock %}
+  {% if request.endpoint in ['login', 'register', 'forgot_password', 'reset_password'] or not
+  current_user.is_authenticated %}
+  <!-- Modern Premium Auth Layout -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Left side visual -->
+      <div class="auth-visual">
+        <div class="auth-visual-overlay"></div>
+        <div class="auth-visual-text">
+          <h2>Stock Anomaly</h2>
+          <h2>Detection</h2>
         </div>
       </div>
-
+      <!-- Right side form -->
+      <div class="auth-form-container">
+        <div class="auth-form-box">
+          {% block auth_content %}{% endblock %}
+        </div>
+      </div>
     </div>
   </div>
-</div>
+  {% else %}
+  <!-- New Premium Dashboard Layout -->
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>ADSP</h2>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="/user-dashboard" class="{% if request.endpoint == 'user_dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="/watchlist" class="{% if request.endpoint == 'watchlist' %}active{% endif %}">Watchlist</a></li>
+        <li><a href="/alerts" class="{% if request.endpoint == 'alerts' %}active{% endif %}">Alerts</a></li>
+        <li><a href="/settings" class="{% if request.endpoint == 'settings' %}active{% endif %}">Settings</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="/logout">Logout</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Top Navbar -->
+      <header class="dash-navbar">
+        <div class="nav-title">Stock Anomaly Detection</div>
+        <div class="nav-user">
+          <span>{{ current_user.full_name if current_user else 'Profile' }}</span>
+        </div>
+      </header>
+
+      <!-- Dashboard Widgets Area -->
+      <div class="dash-container">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
 
 </body>
+
 </html>

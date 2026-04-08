@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-text">
+    Account Settings
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3>Profile Settings</h3>
+        </div>
+        <form action="/settings/update_profile" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="auth-input-field" style="margin-bottom: 0;">
+                <input type="text" name="full_name" class="auth-input" value="{{ user.full_name }}" placeholder=" " required>
+                <label>Full Name</label>
+            </div>
+            <button type="submit" class="btn-analyze" style="align-self: flex-start; margin-top:0;">Update Profile</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Security Settings</h3>
+        </div>
+        <form action="/settings/update_password" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="auth-input-field" style="margin-bottom: 0;">
+                <input type="password" name="current_password" class="auth-input" placeholder=" " required>
+                <label>Current Password</label>
+            </div>
+            <div class="auth-input-field" style="margin-bottom: 0;">
+                <input type="password" name="new_password" class="auth-input" placeholder=" " required>
+                <label>New Password</label>
+            </div>
+            <button type="submit" class="btn-analyze" style="align-self: flex-start; margin-top:0;">Change Password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

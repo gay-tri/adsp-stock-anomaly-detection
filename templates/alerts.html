@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-text">
+    Your Alerts
+</div>
+
+<div class="top-bar">
+    <form action="/alerts/add" method="POST" class="analyze-form" style="display: flex; gap: 15px; align-items: center;">
+        <input type="text" name="symbol" class="stock-input" placeholder="Stock Symbol" required style="flex: 1;">
+        <select name="condition" class="stock-input" required style="flex: 1; cursor: pointer;">
+            <option value="" disabled selected>Select Condition</option>
+            <option value="High Volatility">High Volatility</option>
+            <option value="Price Drop > 5%">Price Drop > 5%</option>
+            <option value="Anomaly Detected">Anomaly Detected</option>
+        </select>
+        <button type="submit" class="btn-analyze">
+            <span class="btn-text">Create Alert</span>
+            <div class="spinner"></div>
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Active Alerts</h3>
+    </div>
+    <table class="anomaly-table">
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Condition</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in alerts %}
+            <tr>
+                <td><strong>{{ alert.symbol }}</strong></td>
+                <td>{{ alert.condition }}</td>
+                <td><span class="text-green">Active</span></td>
+                <td>
+                    <form action="/alerts/remove/{{ alert.id }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-analyze" style="background:var(--danger); padding:8px 15px; min-width:auto; font-size:13px; margin-top:0;">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 30px;">No active alerts.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

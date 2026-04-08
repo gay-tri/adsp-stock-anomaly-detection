@@ -7,7 +7,7 @@ class ModelResult(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     stock_id = db.Column(db.Integer, db.ForeignKey("stocks.id"), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
     model_type = db.Column(db.String(50))  # IsolationForest or LSTM
     run_date = db.Column(db.DateTime, default=datetime.utcnow)

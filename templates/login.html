@@ -1,66 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>ADSP | Login</title>
+{% extends "base.html" %}
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{% block auth_content %}
+<header class="auth-header">Sign In</header>
+<p class="auth-subtitle">Welcome back! Please enter your details.</p>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<div class="wrapper">
-  <div class="main">
-    <div class="row">
-
-      <!-- LEFT IMAGE SECTION -->
-      <div class="side-image">
-        <div class="text_homepg">
-          <p>Welcome users</p>
-        </div>
-      </div>
-
-      <!-- RIGHT FORM SECTION -->
-      <div class="col-md-6-right">
-        <div class="input-box">
-          <header>Login</header>
-
-          <form method="POST">
-
-            <div class="input-field">
-              <input type="email" name="email" class="input" required>
-              <label>Email</label>
-            </div>
-
-            <div class="input-field">
-              <input type="password" name="password" class="input" required>
-              <label>Password</label>
-            </div>
-            <div class="signin">
-                <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
-            </div>
-
-            <div class="input-field">
-              <input type="submit" class="submit" value="Login">
-            </div>
-
-          </form>
-
-          <div class="signin">
-            <span>Don't have an account?
-              <a href="{{ url_for('register') }}">Register</a>
-            </span>
-          </div>
-
-        </div>
-      </div>
-
+<form method="POST">
+    <div class="auth-input-field">
+        <!-- space placeholder triggers the :placeholder-shown trick for label animation -->
+        <input type="email" name="email" class="auth-input" placeholder=" " required>
+        <label>Email Address</label>
     </div>
-  </div>
-</div>
 
-</body>
-</html>
+    <div class="auth-input-field">
+        <input type="password" name="password" class="auth-input" placeholder=" " required>
+        <label>Password</label>
+    </div>
+    
+    <div class="auth-links flex-between">
+        <a href="{{ url_for('forgot_password') }}" class="text-primary hover-underline">Forgot Password?</a>
+    </div>
+
+    <button type="submit" class="btn-auth">Login</button>
+</form>
+
+<div class="auth-footer">
+    <span>Don't have an account? <a href="{{ url_for('register') }}" class="text-primary font-weight-bold hover-underline">Sign up</a></span>
+</div>
+{% endblock auth_content %}

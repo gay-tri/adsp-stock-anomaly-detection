@@ -1,13 +1,144 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>User Dashboard</title>
-</head>
-<body>
-    <h2>Welcome {{ user.full_name }}</h2>
-    <p>You are logged in as a user</p>
+{% extends "base.html" %}
 
-    <br>
-    <a href="/logout">Logout</a>
-</body>
-</html>
+{% block content %}
+
+<!-- Top Section: Input -->
+<div class="top-bar">
+    <form action="/analyze-stock" method="POST" class="analyze-form">
+        <input type="text" name="symbol" class="stock-input" placeholder="Enter Stock Symbol (e.g., AAPL or TSLA)" required>
+        <button type="submit" class="btn-analyze">
+            <span class="btn-text">Analyze</span>
+            <!-- Pure CSS spinner triggered on active state -->
+            <div class="spinner"></div>
+        </button>
+    </form>
+</div>
+
+<div class="welcome-text">
+    Welcome back, <strong>{{ user.full_name }}</strong>
+    {% if results %} | Analysis for <strong>{{ results.symbol }}</strong> {% endif %}
+</div>
+
+<!-- KPI Cards -->
+<div class="cards-grid">
+    <div class="card">
+        <h3>Total Anomalies</h3>
+        <p class="card-value {% if results and results.total_anomalies > 0 %}anomaly-text{% endif %}">
+            {{ results.total_anomalies if results else '--' }}
+        </p>
+    </div>
+    <div class="card">
+        <h3>Current Volatility</h3>
+        <p class="card-value">{{ results.volatility if results else '--' }}</p>
+    </div>
+    <div class="card">
+        <h3>Last Anomaly Time</h3>
+        <p class="card-value" style="font-size: 24px;">{{ results.last_anomaly if results else '--' }}</p>
+    </div>
+</div>
+
+<!-- Main Area: CSS Chart & Data Table -->
+<div class="dashboard-grid">
+    
+    <!-- Left Column: CSS-only Interactive Chart -->
+    <div class="chart-container card">
+        <div class="card-header">
+            <h3>Price vs Return Visualization</h3>
+        </div>
+        
+        <!-- Pure CSS simulated chart -->
+        <div class="css-chart-wrapper">
+            <div class="css-chart">
+                <div class="chart-line"></div>
+                <!-- Simulated data points using absolute positioning -->
+                {% if results and results.chart_data %}
+                    {% for pt in results.chart_data %}
+                    <div class="point {% if pt.is_anomaly %}anomaly{% else %}normal{% endif %}" 
+                         style="left: {{ pt.left }}%; bottom: {{ pt.bottom }}%;" 
+                         data-tooltip="Price: {{ pt.price }}{% if pt.is_anomaly %} (Anomaly!){% endif %}">
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Placeholder points -->
+                    <div class="point normal" style="left: 10%; bottom: 30%;" data-tooltip="Price: $150.00"></div>
+                    <div class="point normal" style="left: 20%; bottom: 45%;" data-tooltip="Price: $155.00"></div>
+                    <div class="point normal" style="left: 30%; bottom: 50%;" data-tooltip="Price: $158.00"></div>
+                    <div class="point anomaly" style="left: 40%; bottom: 85%;" data-tooltip="Anomaly! Price: $180.00"></div>
+                    <div class="point normal" style="left: 50%; bottom: 60%;" data-tooltip="Price: $162.00"></div>
+                    <div class="point normal" style="left: 60%; bottom: 35%;" data-tooltip="Price: $152.00"></div>
+                    <div class="point anomaly" style="left: 70%; bottom: 15%;" data-tooltip="Anomaly! Price: $140.00"></div>
+                    <div class="point normal" style="left: 80%; bottom: 40%;" data-tooltip="Price: $154.00"></div>
+                    <div class="point normal" style="left: 90%; bottom: 65%;" data-tooltip="Price: $165.00"></div>
+                {% endif %}
+            </div>
+            <div class="chart-legend">
+                <span><div class="legend-dot normal"></div> Normal Price</span>
+                <span><div class="legend-dot anomaly"></div> Detected Anomaly</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Table -->
+    <div class="table-container card">
+        <div class="card-header">
+            <h3>Detected Anomalies Log</h3>
+        </div>
+        <table class="anomaly-table">
+            <thead>
+                <tr>
+                    <th>Datetime</th>
+                    <th>Price</th>
+                    <th>Return</th>
+                    <th>Detection Reasons</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if results and results.log_data %}
+                    {% for log in results.log_data %}
+                    <tr>
+                        <td>{{ log.datetime }}</td>
+                        <td>{{ log.price }}</td>
+                        <td class="{% if log.is_positive %}text-green{% else %}text-red{% endif %}">{{ log.return }}</td>
+                        <td style="font-size: 0.9em; color: #a1a1aa;">{{ log.reasons }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Placeholder Data -->
+                    <tr>
+                        <td>2023-10-01 09:30</td>
+                        <td>$180.00</td>
+                        <td class="text-green">+12.5%</td>
+                        <td>High</td>
+                    </tr>
+                    <tr>
+                        <td>2023-10-02 11:15</td>
+                        <td>$140.00</td>
+                        <td class="text-red">-8.4%</td>
+                        <td>High</td>
+                    </tr>
+                    <tr>
+                        <td>2023-10-04 15:45</td>
+                        <td>$195.50</td>
+                        <td class="text-green">+15.2%</td>
+                        <td>Extreme</td>
+                    </tr>
+                    <tr>
+                        <td>2023-10-05 10:00</td>
+                        <td>$132.20</td>
+                        <td class="text-red">-10.1%</td>
+                        <td>High</td>
+                    </tr>
+                    <tr>
+                        <td>2023-10-05 14:30</td>
+                        <td>$198.00</td>
+                        <td class="text-green">+14.0%</td>
+                        <td>High</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

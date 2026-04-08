@@ -1,68 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>ADSP | Register</title>
+{% extends "base.html" %}
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{% block auth_content %}
+<header class="auth-header">Create an Account</header>
+<p class="auth-subtitle">Join us to start detecting market anomalies.</p>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-
-<div class="wrapper">
-  <div class="main">
-    <div class="row">
-
-      <!-- LEFT IMAGE SECTION -->
-      <div class="side-image">
-        <div class="text_homepg">
-          <p>Create your ADSP Account 📊</p>
-        </div>
-      </div>
-
-      <!-- RIGHT FORM SECTION -->
-      <div class="col-md-6-right">
-        <div class="input-box">
-          <header>Register</header>
-
-          <form method="POST">
-
-            <div class="input-field">
-              <input type="text" name="full_name" class="input" required>
-              <label>Full Name</label>
-            </div>
-
-            <div class="input-field">
-              <input type="email" name="email" class="input" required>
-              <label>Email</label>
-            </div>
-
-            <div class="input-field">
-              <input type="password" name="password" class="input" required>
-              <label>Password</label>
-            </div>
-
-            <div class="input-field">
-              <input type="submit" class="submit" value="Register">
-            </div>
-
-          </form>
-
-          <div class="signin">
-            <span>Already have an account?
-              <a href="{{ url_for('login') }}">Login</a>
-            </span>
-          </div>
-
-        </div>
-      </div>
-
+<form method="POST">
+    <div class="auth-input-field">
+        <input type="text" name="full_name" class="auth-input" placeholder=" " required>
+        <label>Full Name</label>
     </div>
-  </div>
-</div>
 
-</body>
-</html>
+    <div class="auth-input-field">
+        <input type="email" name="email" class="auth-input" placeholder=" " required>
+        <label>Email Address</label>
+    </div>
+
+    <div class="auth-input-field">
+        <input type="password" name="password" class="auth-input" placeholder=" " required>
+        <label>Password</label>
+    </div>
+
+    <button type="submit" class="btn-auth">Register</button>
+</form>
+
+<div class="auth-footer">
+    <span>Already have an account? <a href="{{ url_for('login') }}" class="text-primary font-weight-bold hover-underline">Log in</a></span>
+</div>
+{% endblock auth_content %}

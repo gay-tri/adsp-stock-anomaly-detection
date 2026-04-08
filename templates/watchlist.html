@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-text">
+    Your Watchlist
+</div>
+
+<div class="top-bar">
+    <form action="/watchlist/add" method="POST" class="analyze-form">
+        <input type="text" name="symbol" class="stock-input" placeholder="Enter Stock Symbol (e.g., AAPL or TSLA)" required>
+        <button type="submit" class="btn-analyze">
+            <span class="btn-text">Add to Watchlist</span>
+            <div class="spinner"></div>
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Tracked Stocks</h3>
+    </div>
+    <table class="anomaly-table">
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Company Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for wl in watchlists %}
+            <tr>
+                <td><strong>{{ wl.stock.symbol }}</strong></td>
+                <td>{{ wl.stock.company_name }}</td>
+                <td>
+                    <form action="/watchlist/remove/{{ wl.id }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-analyze" style="background:var(--danger); padding:8px 15px; min-width:auto; font-size:13px; margin-top:0;">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 30px;">No stocks in your watchlist yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
