@@ -1,10 +1,6 @@
 from dotenv import load_dotenv
 load_dotenv()
-<<<<<<< HEAD
-from flask import Flask, render_template, request, redirect, url_for
-=======
 from flask import Flask, render_template, request, redirect, url_for, jsonify, session
->>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)
 from config import Config
 from models import db
 from models.user import User
@@ -16,14 +12,11 @@ from flask_bcrypt import Bcrypt
 from flask_mail import Mail, Message
 from datetime import datetime, timedelta
 from ml_models.stock_data import fetch_stock_data
-<<<<<<< HEAD
 from ml_models.inference import analyze_and_predict
-=======
 from models.watchlist import Watchlist
 from models.stock import Stock
 from models.analysis_record import AnalysisRecord
 from flask import flash
->>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)
 import secrets
 import random
 from sqlalchemy import inspect, text
