@@ -4,7 +4,7 @@ class Alert(db.Model):
     __tablename__ = "alerts"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     symbol = db.Column(db.String(20), nullable=False)
     condition = db.Column(db.String(50), nullable=False) # e.g., "High Volatility", "Price Drop"
     is_active = db.Column(db.Boolean, default=True)
