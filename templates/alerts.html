@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+<<<<<<< HEAD
 {% block content %}
 <div class="welcome-text">
     Your Alerts
@@ -53,5 +54,47 @@
             {% endfor %}
         </tbody>
     </table>
+=======
+{% block title %}Alerts{% endblock %}
+{% block page_title %}Alerts{% endblock %}
+{% block page_subtitle %}Watchlist anomaly notifications{% endblock %}
+
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header">
+    <h3>🔔 Watchlist Alerts</h3>
+  </div>
+  {% if alert_items %}
+  <table id="anomaly-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Symbol</th>
+        <th>Message</th>
+        <th>Severity</th>
+        <th>Price Change</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in alert_items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.symbol }}</td>
+        <td>{{ item.message }}</td>
+        <td>{{ item.severity }}</td>
+        <td>{{ item.change }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔕</div>
+      <h3>No alerts right now</h3>
+      <p>Add symbols to your watchlist to start receiving anomaly alerts.</p>
+      <a href="{{ url_for('watchlist') }}" class="results-back-btn" style="margin-top:12px;">Go to Watchlist</a>
+    </div>
+  {% endif %}
+>>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)
 </div>
 {% endblock %}

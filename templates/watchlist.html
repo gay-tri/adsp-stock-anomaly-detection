@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+<<<<<<< HEAD
 {% block content %}
 <div class="welcome-text">
     Your Watchlist
@@ -47,4 +48,62 @@
     </table>
 </div>
 
+=======
+{% block title %}Watchlist{% endblock %}
+{% block page_title %}Watchlist{% endblock %}
+{% block page_subtitle %}Track symbols and monitor anomalies{% endblock %}
+
+{% block content %}
+<div class="analyze-section" style="margin-bottom:20px;">
+  <div class="analyze-header">
+    <h2>⭐ Add to Watchlist</h2>
+    <p>Add ticker symbols to monitor from your dashboard and alerts panel.</p>
+  </div>
+  <form action="{{ url_for('add_to_watchlist') }}" method="POST" class="analyze-form">
+    <div class="form-group" style="max-width:320px;">
+      <label class="form-label" for="watchlist-symbol">Stock Symbol</label>
+      <input id="watchlist-symbol" name="symbol" class="form-input" placeholder="e.g. AAPL" required style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()">
+    </div>
+    <button type="submit" class="btn-analyze"><span class="btn-text">Add Symbol</span></button>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h3>Your Watchlist</h3>
+  </div>
+  {% if watchlist_items %}
+  <table id="anomaly-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Symbol</th>
+        <th>Company</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in watchlist_items %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ item.stock.symbol }}</td>
+        <td>{{ item.stock.company_name or "-" }}</td>
+        <td>
+          <form action="{{ url_for('remove_from_watchlist', item_id=item.id) }}" method="POST">
+            <button type="submit" class="results-back-btn" style="margin:0;">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No watchlist symbols yet</h3>
+      <p>Add a stock symbol above to start tracking alerts.</p>
+    </div>
+  {% endif %}
+</div>
+>>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)
 {% endblock %}

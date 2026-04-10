@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "base.html" %}
 
 {% block auth_content %}
@@ -27,3 +28,93 @@
     <span>Don't have an account? <a href="{{ url_for('register') }}" class="text-primary font-weight-bold hover-underline">Sign up</a></span>
 </div>
 {% endblock auth_content %}
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to ADSP — AI-powered stock anomaly detection platform">
+  <title>ADSP | Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-grid-dots"></div>
+
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="auth-brand-icon">📈</div>
+      <span class="auth-brand-name">ADSP</span>
+    </div>
+
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your anomaly detection dashboard</p>
+
+    {% if error %}
+      <div class="auth-alert error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" id="login-form">
+
+      <div class="auth-field">
+        <label for="email" class="auth-label">Email address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="auth-input"
+          placeholder="you@example.com"
+          required
+          autocomplete="email"
+          value="{{ request.form.get('email', '') }}"
+        >
+      </div>
+
+      <div class="auth-field">
+        <label for="password" class="auth-label">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="auth-input"
+          placeholder="••••••••"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <div class="auth-forgot">
+        <a href="{{ url_for('forgot_password') }}">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="auth-btn" id="login-btn">
+        <span>Sign In</span>
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Button loading state
+  document.getElementById('login-form').addEventListener('submit', function() {
+    const btn = document.getElementById('login-btn');
+    btn.innerHTML = '<span>Signing in…</span>';
+    btn.style.opacity = '0.8';
+    btn.disabled = true;
+  });
+</script>
+
+</body>
+</html>
+>>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)

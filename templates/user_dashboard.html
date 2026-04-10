@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+<<<<<<< HEAD
 {% block content %}
 
 <!-- Top Section: Input -->
@@ -141,4 +142,254 @@
 
 </div>
 
+=======
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ user.full_name }} 👋{% endblock %}
+
+{% block content %}
+
+<!-- ===== WELCOME BANNER ===== -->
+<div class="welcome-banner">
+  <div class="welcome-banner-text">
+    <h2>AI-Powered Anomaly Detection</h2>
+    <p>Enter any stock ticker below to instantly detect unusual price movements, volume spikes &amp; pattern-based anomalies using LSTM + Isolation Forest.</p>
+  </div>
+</div>
+
+<!-- ===== KPI CARDS ===== -->
+<div class="kpi-grid">
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Stocks Analyzed</span>
+      <div class="kpi-icon purple">📊</div>
+    </div>
+    <div class="kpi-value">{{ stocks_analyzed_count or 0 }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Saved analysis records</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Anomalies Found</span>
+      <div class="kpi-icon cyan">🚨</div>
+    </div>
+    <div class="kpi-value" id="kpi-anomalies">{{ total_anomalies_found or 0 }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Across all analyzed stocks</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Watchlist</span>
+      <div class="kpi-icon amber">⭐</div>
+    </div>
+    <div class="kpi-value">{{ watchlist_count }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Stocks tracked</div>
+  </div>
+
+</div>
+
+<!-- ===== ANALYZE SECTION ===== -->
+<div class="analyze-section">
+  <div class="analyze-header">
+    <h2>🔍 Analyze a Stock</h2>
+    <p>Enter a ticker symbol (e.g. AAPL, TSLA, MSFT) and choose a time interval to detect anomalies.</p>
+  </div>
+
+  <form action="/analyze-stock" method="POST" class="analyze-form" id="analyze-form">
+
+    <div class="form-group">
+      <label class="form-label" for="symbol-input">Stock Symbol</label>
+      <input
+        type="text"
+        id="symbol-input"
+        name="symbol"
+        class="form-input"
+        placeholder="e.g. AAPL, TSLA, RELIANCE.NS"
+        required
+        autocomplete="off"
+        style="text-transform:uppercase;"
+        oninput="this.value=this.value.toUpperCase()"
+      >
+    </div>
+
+    <div class="form-group" style="max-width:160px;">
+      <label class="form-label" for="interval-select">Interval</label>
+      <select id="interval-select" name="interval" class="form-input form-select">
+        <option value="1d">Daily (1d)</option>
+        <option value="1h">Hourly (1h)</option>
+        <option value="15m">15 Minutes</option>
+        <option value="5m">5 Minutes</option>
+        <option value="1wk">Weekly (1wk)</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-analyze" id="analyze-btn">
+      <span class="btn-text">⚡ Run Analysis</span>
+      <div class="spinner"></div>
+    </button>
+
+  </form>
+
+  <form action="{{ url_for('add_to_watchlist') }}" method="POST" class="analyze-form" style="margin-top:10px;">
+    <div class="form-group" style="max-width:260px;">
+      <label class="form-label" for="watchlist-quick-symbol">Quick Add to Watchlist</label>
+      <input
+        type="text"
+        id="watchlist-quick-symbol"
+        name="symbol"
+        class="form-input"
+        placeholder="e.g. AAPL"
+        required
+        autocomplete="off"
+        style="text-transform:uppercase;"
+        oninput="this.value=this.value.toUpperCase()"
+      >
+    </div>
+    <button type="submit" class="btn-analyze">
+      <span class="btn-text">⭐ Add</span>
+    </button>
+    <a href="{{ url_for('watchlist') }}" class="results-back-btn" style="margin:0; height:46px; display:flex; align-items:center;">Open Watchlist</a>
+  </form>
+
+  <!-- Quick symbol chips -->
+  <div class="quick-symbols">
+    <span class="quick-label">Quick picks:</span>
+    <span class="quick-chip" onclick="setSymbol('AAPL')">AAPL</span>
+    <span class="quick-chip" onclick="setSymbol('TSLA')">TSLA</span>
+    <span class="quick-chip" onclick="setSymbol('MSFT')">MSFT</span>
+    <span class="quick-chip" onclick="setSymbol('GOOGL')">GOOGL</span>
+    <span class="quick-chip" onclick="setSymbol('AMZN')">AMZN</span>
+    <span class="quick-chip" onclick="setSymbol('NVDA')">NVDA</span>
+    <span class="quick-chip" onclick="setSymbol('RELIANCE.NS')">RELIANCE</span>
+    <span class="quick-chip" onclick="setSymbol('TCS.NS')">TCS</span>
+  </div>
+</div>
+
+<!-- ===== RESULTS GRID ===== -->
+<div class="results-grid">
+
+  <!-- Recent Anomalies Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📒 Recent Analysis Records</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge badge-warning">{{ records|length if records else 0 }} entries</span>
+        <form action="{{ url_for('clear_analysis_history') }}" method="POST" onsubmit="return confirm('Clear all your saved analysis history?');">
+          <button type="submit" class="results-back-btn" style="margin:0; padding:4px 10px; font-size:12px;">Clear History</button>
+        </form>
+      </div>
+    </div>
+    <div class="panel-body">
+      {% if records %}
+      <table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Symbol</th>
+            <th>Interval</th>
+            <th>Anomalies</th>
+            <th>Rate</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.symbol }}</td>
+            <td>{{ r.interval }}</td>
+            <td>{{ r.anomaly_count }}</td>
+            <td>{{ r.anomaly_rate }}%</td>
+            <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No analysis records yet</h3>
+        <p>Run your first analysis above to start tracking results.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Price Chart Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📈 Price Chart</span>
+      <span style="font-size:12px; color:var(--text-muted);">Anomalies highlighted in red</span>
+    </div>
+    <div class="panel-body">
+      <div class="chart-placeholder">
+        <div class="chart-icon">📉</div>
+        <span>Chart will appear after analysis</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== HOW IT WORKS ===== -->
+<div style="margin-top: 4px;">
+  <p class="section-title">⚙️ How It Works</p>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">🧹</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">Data Fetching</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">yfinance pulls real-time OHLCV data for any global ticker symbol.</div>
+    </div>
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">🔧</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">Feature Engineering</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">Returns, volatility, momentum, volume change &amp; rolling stats computed.</div>
+    </div>
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">🌲</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">Isolation Forest</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">Detects statistical outliers — sudden spikes and unusual patterns.</div>
+    </div>
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">🧠</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">LSTM Autoencoder</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">Detects temporal anomalies by measuring reconstruction error.</div>
+    </div>
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">⚡</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">Hybrid Scoring</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">Both models combined for higher accuracy and fewer false positives.</div>
+    </div>
+
+    <div class="kpi-card" style="cursor:default;">
+      <div style="font-size:28px; margin-bottom:12px;">💡</div>
+      <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px;">AI Reasoning</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">Explanations generated: volume spike, momentum shift, high volatility, etc.</div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block head %}
+<script>
+  function setSymbol(sym) {
+    document.getElementById('symbol-input').value = sym;
+    document.getElementById('symbol-input').focus();
+  }
+
+  document.getElementById('analyze-form').addEventListener('submit', function() {
+    const btn = document.getElementById('analyze-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+  });
+</script>
+>>>>>>> c78be9e (Improved ml model behaviour, changed dashboard UX, and fixed watchlist/admin behaviors)
 {% endblock %}

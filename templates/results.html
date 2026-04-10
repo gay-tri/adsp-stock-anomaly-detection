@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Results — {{ summary.symbol }}{% endblock %}
+{% block page_title %}{{ summary.symbol }} Analysis{% endblock %}
+{% block page_subtitle %}Anomaly Detection Results · {{ summary.interval }} interval · Last 90 data points{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('user_dashboard') }}" class="results-back-btn">← Back to Dashboard</a>
+<form action="{{ url_for('add_to_watchlist') }}" method="POST" style="display:inline-block; margin-left:8px;">
+  <input type="hidden" name="symbol" value="{{ summary.symbol }}">
+  <input type="hidden" name="next" value="{{ url_for('user_dashboard') }}">
+  <button type="submit" class="results-back-btn">⭐ Add {{ summary.symbol }} to Watchlist</button>
+</form>
+<a href="{{ url_for('alerts') }}" class="results-back-btn" style="margin-left:8px;">🔔 View Alerts</a>
+
+<div class="model-note">
+<span>{{ summary.model_note }}</span>
+<br>
+<span style="font-size:12px; color:#9ca3af;">Market: {{ summary.market_status }} · Quote Time: {{ summary.quote_time }}</span>
+</div>
+
+<div class="summary-grid">
+
+<div class="summary-card">
+<div class="sc-label">Current Price</div>
+<div class="sc-value">${{ summary.current_price }}</div>
+<div class="sc-sub">
+{{ summary.pct_change }}% today
+</div>
+</div>
+
+<div class="summary-card anomaly-card">
+<div class="sc-label">Anomalies Detected</div>
+<div class="sc-value">{{ summary.anomaly_count }}</div>
+<div class="sc-sub">{{ summary.anomaly_rate }}%</div>
+</div>
+
+<div class="summary-card">
+<div class="sc-label">Data Points</div>
+<div class="sc-value">{{ summary.total_points }}</div>
+</div>
+
+<div class="summary-card">
+<div class="sc-label">52w High</div>
+<div class="sc-value">${{ summary.high_52w }}</div>
+</div>
+
+<div class="summary-card">
+<div class="sc-label">52w Low</div>
+<div class="sc-value">${{ summary.low_52w }}</div>
+</div>
+
+<div class="summary-card">
+<div class="sc-label">Symbol</div>
+<div class="sc-value">{{ summary.symbol }}</div>
+</div>
+
+</div>
+
+<div class="chart-card">
+<div class="chart-card-header">
+<h3>Price Chart with Anomalies</h3>
+</div>
+<div class="chart-wrap">
+<canvas id="priceChart"></canvas>
+</div>
+</div>
+
+<div class="table-card">
+<div class="table-card-header">
+<h3>Detected Anomalies</h3>
+</div>
+
+<table id="anomaly-table">
+<thead>
+<tr>
+<th>#</th>
+<th>Date</th>
+<th>Price</th>
+<th>Change</th>
+<th>Severity</th>
+<th>Reason</th>
+</tr>
+</thead>
+
+<tbody>
+{% for a in anomalies %}
+<tr>
+<td>{{ loop.index }}</td>
+<td>{{ a.date }}</td>
+<td>${{ a.price }}</td>
+<td>{{ a.change }}%</td>
+<td>{{ a.severity }}</td>
+<td>{{ a.reason }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+</div>
+
+<script>
+const dates = {{ dates | tojson }};
+const closes = {{ closes | tojson }};
+const anomalyFlags = {{ anomaly_flags | tojson }};
+
+const anomalyPoints = closes.map((v,i)=> anomalyFlags[i] ? v : null);
+
+const ctx = document.getElementById('priceChart').getContext('2d');
+
+new Chart(ctx,{
+type:'line',
+data:{
+labels:dates,
+datasets:[
+{
+label:'Price',
+data:closes,
+borderColor:'#7c3aed',
+tension:0.3
+},
+{
+label:'Anomaly',
+data:anomalyPoints,
+type:'scatter',
+backgroundColor:'red'
+}
+]
+},
+options:{
+  responsive:true,
+  maintainAspectRatio:false,
+  scales:{
+    x:{
+      ticks:{
+        autoSkip:true,
+        maxTicksLimit:8,
+        maxRotation:45,
+        minRotation:0
+      }
+    }
+  }
+}
+});
+</script>
+
+{% endblock %}

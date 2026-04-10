@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Overview of users, stocks, and watchlists{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Total Users</span>
+      <div class="kpi-icon purple">👥</div>
+    </div>
+    <div class="kpi-value">{{ total_users }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">All registered accounts (manage users: view/block/delete)</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Admins</span>
+      <div class="kpi-icon cyan">🛡️</div>
+    </div>
+    <div class="kpi-value">{{ total_admins }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Accounts with admin access/controls</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Regular Users</span>
+      <div class="kpi-icon green">🙋</div>
+    </div>
+    <div class="kpi-value">{{ total_regular_users }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Standard users who run stock analyses</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-card-header">
+      <span class="kpi-label">Unique Stocks</span>
+      <div class="kpi-icon purple">📈</div>
+    </div>
+    <div class="kpi-value">{{ total_stocks }}</div>
+    <div class="kpi-change" style="color:var(--text-muted); font-size:12px;">Distinct stock symbols stored in DB (no duplicates)</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:16px;">
+  <div class="panel-header">
+    <span class="panel-title">Unique Stocks List</span>
+    <span class="badge badge-success">{{ unique_stocks|length }} symbols</span>
+  </div>
+  <div class="panel-body">
+    {% if unique_stocks %}
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        {% for s in unique_stocks %}
+          <span class="badge badge-warning">{{ s.symbol }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No stock symbols yet</h3>
+        <p>Symbols will appear once users add stocks to watchlists.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="results-grid">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Recent Users</span>
+      <span class="badge badge-success">{{ recent_users|length }} shown</span>
+    </div>
+    <div class="panel-body">
+      {% if recent_users %}
+      <table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in recent_users %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No users found</h3>
+        <p>No user records available in the database.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Recent Watchlist Activity</span>
+      <span class="badge badge-warning">{{ recent_watchlist|length }} shown</span>
+    </div>
+    <div class="panel-body">
+      {% if recent_watchlist %}
+      <table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>Entry ID</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Symbol</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w, u, s in recent_watchlist %}
+          <tr>
+            <td>{{ w.id }}</td>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ s.symbol }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🔕</div>
+        <h3>No watchlist activity yet</h3>
+        <p>Users have not added stocks to watchlists yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
